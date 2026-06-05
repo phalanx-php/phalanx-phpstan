@@ -8,9 +8,9 @@ use Phalanx\PHPStan\Support\NodeNames;
 use Phalanx\PHPStan\Support\PathPolicy;
 use Phalanx\PHPStan\Support\RuleErrors;
 use Phalanx\Scope\Scope as PhalanxScope;
-use Phalanx\Stoa\ResponseSink;
-use Phalanx\Stoa\StoaRequestDiagnostics;
-use Phalanx\Stoa\StoaRequestResource;
+use Phalanx\Http\ResponseSink;
+use Phalanx\Http\HttpRequestDiagnostics;
+use Phalanx\Http\HttpRequestResource;
 use PhpParser\Node;
 use PhpParser\Node\Expr\ClassConstFetch;
 use PhpParser\Node\Expr\MethodCall;
@@ -22,18 +22,18 @@ use PHPStan\Type\ObjectType;
 /**
  * @implements Rule<MethodCall>
  */
-final class StoaRequestLifecycleServiceAccessRule implements Rule
+final class HttpRequestLifecycleServiceAccessRule implements Rule
 {
     public const string MESSAGE =
-        'Stoa request lifecycle services are framework-only; use RequestContext accessors instead.';
+        'Http request lifecycle services are framework-only; use RequestContext accessors instead.';
 
-    private const string IDENTIFIER = 'phalanx.scope.stoaLifecycleServiceAccess';
+    private const string IDENTIFIER = 'phalanx.scope.httpLifecycleServiceAccess';
 
     /** @var array<class-string, true> */
     private const array LIFECYCLE_SERVICES = [
         ResponseSink::class => true,
-        StoaRequestDiagnostics::class => true,
-        StoaRequestResource::class => true,
+        HttpRequestDiagnostics::class => true,
+        HttpRequestResource::class => true,
     ];
 
     public function __construct(private readonly PathPolicy $paths)
@@ -87,9 +87,9 @@ final class StoaRequestLifecycleServiceAccessRule implements Rule
     {
         $namespace = $scope->getNamespace() ?? '';
 
-        return $namespace === 'Phalanx\\Stoa'
-            || $namespace === 'Phalanx\\Hermes'
-            || str_starts_with($namespace, 'Phalanx\\Stoa\\')
-            || str_starts_with($namespace, 'Phalanx\\Hermes\\');
+        return $namespace === 'Phalanx\\Http'
+            || $namespace === 'Phalanx\\WebSocket'
+            || str_starts_with($namespace, 'Phalanx\\Http\\')
+            || str_starts_with($namespace, 'Phalanx\\WebSocket\\');
     }
 }
